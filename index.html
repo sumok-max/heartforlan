@@ -1,130 +1,19 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>3D Heart Explosion Animation</title>
-<style>
-  body {
-    margin: 0;
-    overflow: hidden;
-    background-color: #ffdee9;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 100vh;
-    perspective: 800px;
-  }
-  .heart {
-    position: relative;
-    width: 200px;
-    height: 200px;
-    background-color: red;
-    transform: rotateZ(45deg) rotateX(0deg);
-    transform-style: preserve-3d;
-    animation: pulse 2s infinite ease-in-out;
-  }
-  .heart::before,
-  .heart::after {
-    content: "";
-    position: absolute;
-    width: 200px;
-    height: 200px;
-    background-color: red;
-    border-radius: 50%;
-  }
-  .heart::before { top: -100px; left: 0; }
-  .heart::after { left: -100px; top: 0; }
-  @keyframes pulse {
-    0%, 100% { transform: rotateZ(45deg) rotateX(0deg) scale(1); }
-    50% { transform: rotateZ(45deg) rotateX(0deg) scale(1.3); }
-  }
-  .small-heart {
-    position: absolute;
-    width: 20px;
-    height: 20px;
-    background-color: red;
-    transform: rotateZ(45deg) rotateX(45deg);
-    transform-style: preserve-3d;
-    opacity: 0;
-    animation: explode 1s forwards;
-  }
-  .small-heart::before,
-  .small-heart::after {
-    content: "";
-    position: absolute;
-    width: 20px;
-    height: 20px;
-    background-color: red;
-    border-radius: 50%;
-  }
-  .small-heart::before { top: -10px; left: 0; }
-  .small-heart::after { left: -10px; top: 0; }
-  @keyframes explode {
-    to {
-      transform: translate3d(var(--x), var(--y), var(--z)) scale(0.5) rotateZ(45deg) rotateX(45deg);
-      opacity: 1;
-    }
-  }
-  @keyframes implode {
-    to {
-      transform: translate3d(0,0,0) scale(1) rotateZ(45deg) rotateX(45deg);
-      opacity: 0;
-    }
-  }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>길건너 친구들 느낌의 3D 터치 게임</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-<div class="heart" id="bigHeart"></div>
-<script>
-let exploded = false;
-
-function createBigHeart() {
-  const bigHeart = document.createElement('div');
-  bigHeart.classList.add('heart');
-  bigHeart.id = 'bigHeart';
-  document.body.appendChild(bigHeart);
-}
-
-function explodeHearts() {
-  for (let i = 0; i < 100; i++) {
-    const smallHeart = document.createElement('div');
-    smallHeart.classList.add('small-heart');
-    smallHeart.style.left = window.innerWidth / 2 + 'px';
-    smallHeart.style.top = window.innerHeight / 2 + 'px';
-    const angle = Math.random() * 2 * Math.PI;
-    const distance = Math.random() * 300;
-    const z = (Math.random() * 400 - 200) + 'px';
-    const x = Math.cos(angle) * distance + 'px';
-    const y = Math.sin(angle) * distance + 'px';
-    smallHeart.style.setProperty('--x', x);
-    smallHeart.style.setProperty('--y', y);
-    smallHeart.style.setProperty('--z', z);
-    document.body.appendChild(smallHeart);
-  }
-}
-
-function implodeHearts() {
-  document.querySelectorAll('.small-heart').forEach(h => {
-    h.style.animation = 'implode 1s forwards';
-  });
-  setTimeout(() => {
-    document.querySelectorAll('.small-heart').forEach(h => h.remove());
-    createBigHeart();
-    exploded = false;
-  }, 1000);
-}
-
-document.body.addEventListener('touchstart', () => {
-  if (!exploded) {
-    const bigHeart = document.getElementById('bigHeart');
-    if (bigHeart) bigHeart.remove();
-    explodeHearts();
-    exploded = true;
-  } else {
-    implodeHearts();
-  }
-});
-</script>
+  <div class="hud">
+    <div class="title">길건너 친구들 : 웹</div>
+    <div class="stage" id="stageLabel">스테이지 1</div>
+    <div class="instruction">어디든 터치해서 앞으로 전진하세요!</div>
+  </div>
+  <div class="message" id="message"></div>
+  <canvas id="game"></canvas>
+  <script type="module" src="main.js"></script>
 </body>
 </html>
